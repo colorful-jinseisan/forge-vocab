@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="forgeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0A0A0C"/>
+      <stop offset="52%" stop-color="#222226"/>
+      <stop offset="100%" stop-color="#52525A"/>
+    </linearGradient>
+    <linearGradient id="limeGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DDFD9E"/>
+      <stop offset="50%" stop-color="#C9F773"/>
+      <stop offset="100%" stop-color="#C0F462"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="6" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#FBFBFB"/>
+  <rect x="68" y="84" width="376" height="244" rx="44" fill="#FFFFFF" stroke="#BCBCBC" stroke-width="4" filter="url(#cardShadow)"/>
+  <text x="106" y="256" font-family="'Neue Haas Grotesk Text Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="168" font-weight="700" fill="url(#forgeGrad)">F</text>
+  <text x="208" y="250" font-family="'Neue Haas Grotesk Text Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="3" fill="url(#forgeGrad)">ORGE</text>
+  <rect x="68" y="362" width="376" height="68" rx="34" fill="url(#limeGlass)" stroke="#A2B890" stroke-width="3" filter="url(#cardShadow)"/>
+</svg>

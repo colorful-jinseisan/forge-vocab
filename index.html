@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FBFBFB">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FORGE">
+  <title>FORGE</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/favicon.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- ==================== ① DECKS 画面 ==================== -->
+    <section id="view-decks" class="view view-active" aria-label="単語帳一覧">
+      <div class="page-top-slot" aria-hidden="true"></div>
+
+      <header class="hero-header hero-header-decks">
+        <h1 class="hero-title" aria-label="DECKS">
+          <span class="hero-initial">D</span><span class="hero-rest hero-rest-decks">ECKS</span>
+        </h1>
+        <div class="decks-header-actions">
+          <button id="btn-toggle-deck-edit" class="deck-edit-toggle-btn" type="button" aria-label="単語帳を編集">
+            編集
+          </button>
+          <button id="btn-go-import" class="icon-btn-plus" type="button" aria-label="単語帳を追加">
+            <svg viewBox="0 0 30 30" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="butt">
+              <line x1="15" y1="1" x2="15" y2="29"></line>
+              <line x1="1" y1="15" x2="29" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="scroll-area decks-scroll">
+        <div id="deck-list" class="card-list" role="list"></div>
+        <div id="deck-empty" class="empty-state hidden">
+          <p class="empty-text">単語帳がありません</p>
+          <p class="empty-sub">右上の「＋」から追加してください</p>
+          <button id="btn-restore-sample" class="pill-btn pill-btn-white restore-btn" type="button">
+            サンプル単語帳を再追加
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== ② COURSE 画面 ==================== -->
+    <section id="view-course" class="view" aria-label="コース選択">
+      <div class="page-top-slot course-top-bar">
+        <button id="btn-course-back" class="back-btn" type="button">
+          <svg viewBox="0 0 20 18" width="16" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="14 2 4 9 14 16"></polyline>
+          </svg>
+          <span>BACK</span>
+        </button>
+
+        <div class="course-toggles" role="group" aria-label="出題モード設定">
+          <label class="figma-check-row" id="wrap-toggle-random">
+            <input type="checkbox" id="toggle-random" class="figma-check-input">
+            <span class="figma-check-box" aria-hidden="true">
+              <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="2 6.2 4.8 9 10 3.2"></polyline>
+              </svg>
+            </span>
+            <span class="figma-check-label">RANDOM</span>
+          </label>
+          <label class="figma-check-row" id="wrap-toggle-resume">
+            <input type="checkbox" id="toggle-resume" class="figma-check-input">
+            <span class="figma-check-box" aria-hidden="true">
+              <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="2 6.2 4.8 9 10 3.2"></polyline>
+              </svg>
+            </span>
+            <span class="figma-check-label">CONTINUE</span>
+          </label>
+        </div>
+      </div>
+
+      <header class="hero-header hero-header-course">
+        <h1 class="hero-title" aria-label="COURSE">
+          <span class="hero-initial">C</span><span class="hero-rest hero-rest-course">OURSE</span>
+        </h1>
+        <span id="course-deck-name" class="hero-deck-sub"></span>
+      </header>
+
+      <main class="scroll-area course-scroll">
+        <!-- ▼ セクション（滑らか開閉アコーディオン） -->
+        <div class="course-group" id="group-section">
+          <button
+            id="btn-toggle-section-group"
+            class="group-header"
+            type="button"
+            aria-expanded="true"
+            aria-controls="section-list"
+          >
+            <svg class="group-tri" viewBox="0 0 12 10" width="10" height="9" aria-hidden="true">
+              <polygon points="0,0 12,0 6,10" fill="#000000"></polygon>
+            </svg>
+            <span class="group-title">セクション</span>
+          </button>
+          <div class="accordion-panel">
+            <div class="accordion-inner">
+              <div id="section-list" class="card-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ▼ 苦手度（滑らか開閉アコーディオン） -->
+        <div class="course-group" id="group-star">
+          <button
+            id="btn-toggle-star-group"
+            class="group-header"
+            type="button"
+            aria-expanded="true"
+            aria-controls="star-course-list"
+          >
+            <svg class="group-tri" viewBox="0 0 12 10" width="10" height="9" aria-hidden="true">
+              <polygon points="0,0 12,0 6,10" fill="#000000"></polygon>
+            </svg>
+            <span class="group-title">苦手度</span>
+          </button>
+          <div class="accordion-panel">
+            <div class="accordion-inner">
+              <div id="star-course-list" class="card-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ▼ 演習（全範囲：順番出題 / ランダム出題） -->
+        <div class="course-group" id="group-practice">
+          <button
+            id="btn-toggle-practice-group"
+            class="group-header"
+            type="button"
+            aria-expanded="true"
+            aria-controls="practice-course-list"
+          >
+            <svg class="group-tri" viewBox="0 0 12 10" width="10" height="9" aria-hidden="true">
+              <polygon points="0,0 12,0 6,10" fill="#000000"></polygon>
+            </svg>
+            <span class="group-title">演習</span>
+          </button>
+          <div class="accordion-panel">
+            <div class="accordion-inner">
+              <div id="practice-course-list" class="card-list"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== ③ STUDY 画面 ==================== -->
+    <section id="view-study" class="view" aria-label="演習画面">
+      <header class="study-header">
+        <div class="study-top-row">
+          <button id="btn-study-close" class="close-btn" type="button" aria-label="コース選択に戻る">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="butt">
+              <line x1="3" y1="3" x2="21" y2="21"></line>
+              <line x1="21" y1="3" x2="3" y2="21"></line>
+            </svg>
+          </button>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="study-progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="study-top-spacer" aria-hidden="true"></div>
+        </div>
+        <div id="study-counter" class="study-counter">1/15</div>
+      </header>
+
+      <main class="study-body">
+        <!-- 上部カード：問題 / 正解＋日本語訳（星は下部固定・文字と被らない構造） -->
+        <article id="study-question-card" class="glass-card study-card-main">
+          <div class="study-card-scroll">
+            <div class="study-card-content">
+              <p id="study-sentence" class="study-sentence"></p>
+              <p id="study-meaning" class="study-meaning hidden"></p>
+            </div>
+          </div>
+          <div class="study-card-stars-bar">
+            <div id="study-card-stars" class="card-stars" aria-label="現在の苦手度">
+              <svg class="mini-star" viewBox="0 0 24 24" width="20" height="20"><path d="M12 1.8l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.56l-6.18 3.25L7 13.93 2 9.06l6.91-1L12 1.8z"/></svg>
+              <svg class="mini-star" viewBox="0 0 24 24" width="20" height="20"><path d="M12 1.8l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.56l-6.18 3.25L7 13.93 2 9.06l6.91-1L12 1.8z"/></svg>
+              <svg class="mini-star" viewBox="0 0 24 24" width="20" height="20"><path d="M12 1.8l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.56l-6.18 3.25L7 13.93 2 9.06l6.91-1L12 1.8z"/></svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- 下部カード：日本語の解説（発音記号付き・カード全体のタップで全画面拡大、右下に角アイコン示唆） -->
+        <article
+          id="study-etymology-card"
+          class="glass-card study-card-etymology hidden"
+          role="button"
+          tabindex="0"
+          aria-label="解説を全画面で表示"
+        >
+          <div id="study-etymology-head" class="etymology-head hidden">
+            <span id="study-etymology-word" class="etymology-head-word"></span>
+            <span id="study-etymology-phonetic" class="etymology-head-phonetic"></span>
+          </div>
+          <div id="study-etymology-text" class="etymology-body"></div>
+          <div class="etymology-hint-bar" aria-hidden="true">
+            <svg class="etymology-corner-icon" viewBox="0 0 24 22" width="16" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <polyline points="12 2 22 2 22 12"></polyline>
+              <polyline points="12 20 2 20 2 10"></polyline>
+            </svg>
+          </div>
+        </article>
+      </main>
+
+      <!-- 下部ボタンエリア -->
+      <footer class="study-footer">
+        <button id="btn-prev-word" class="pill-btn pill-btn-white prev-word-btn" type="button">
+          <span class="prev-arrow">←</span>
+          <span id="prev-word-label">Previous word</span>
+        </button>
+
+        <!-- ステップ1用：全幅「次へ」 -->
+        <div id="study-actions-step1" class="action-row">
+          <button id="btn-step1-next" class="pill-btn pill-btn-lime full-btn" type="button">次へ</button>
+        </div>
+
+        <!-- ステップ2用：「苦手」＋「次へ」 -->
+        <div id="study-actions-step2" class="action-row action-row-split hidden">
+          <button id="btn-open-rating" class="pill-btn pill-btn-lavender half-btn" type="button">苦手</button>
+          <button id="btn-step2-next" class="pill-btn pill-btn-lime half-btn" type="button">次へ</button>
+        </div>
+      </footer>
+
+      <!-- ステップ3：苦手度評価モーダル（ボトムシート・「次へ」は他と同じデザイン） -->
+      <div id="modal-rating" class="rating-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rating-modal-title">
+        <div class="rating-backdrop" id="rating-backdrop"></div>
+        <div class="rating-sheet-wrap">
+          <div class="rating-sheet-card">
+            <h2 id="rating-modal-title" class="rating-sheet-title">苦手度</h2>
+            <div class="rating-stars-row" role="radiogroup" aria-label="苦手度を選択">
+              <button class="rating-star-btn" type="button" data-star="1" aria-label="苦手度1">
+                <svg viewBox="0 0 24 24" width="36" height="36"><path d="M12 1.8l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.56l-6.18 3.25L7 13.93 2 9.06l6.91-1L12 1.8z"/></svg>
+              </button>
+              <button class="rating-star-btn" type="button" data-star="2" aria-label="苦手度2">
+                <svg viewBox="0 0 24 24" width="36" height="36"><path d="M12 1.8l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.56l-6.18 3.25L7 13.93 2 9.06l6.91-1L12 1.8z"/></svg>
+              </button>
+              <button class="rating-star-btn" type="button" data-star="3" aria-label="苦手度3">
+                <svg viewBox="0 0 24 24" width="36" height="36"><path d="M12 1.8l3.09 6.26 6.91 1-5 4.87 1.18 6.88L12 17.56l-6.18 3.25L7 13.93 2 9.06l6.91-1L12 1.8z"/></svg>
+              </button>
+            </div>
+          </div>
+          <button id="btn-step3-next" class="pill-btn pill-btn-lime full-btn" type="button">次へ</button>
+        </div>
+      </div>
+
+      <!-- 解説全画面拡大モーダル -->
+      <div id="modal-etymology" class="center-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="etymology-modal-word">
+        <div class="center-modal-backdrop" id="etymology-backdrop"></div>
+        <div class="fullscreen-etymology-card">
+          <div class="fullscreen-etymology-header">
+            <div>
+              <div class="etymology-modal-title-row">
+                <h2 id="etymology-modal-word" class="etymology-modal-word"></h2>
+                <span id="etymology-modal-phonetic" class="etymology-modal-phonetic"></span>
+              </div>
+              <p id="etymology-modal-meaning" class="etymology-modal-meaning"></p>
+            </div>
+            <button id="btn-close-etymology" class="close-btn" type="button" aria-label="閉じる">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="butt">
+                <line x1="4" y1="4" x2="20" y2="20"></line>
+                <line x1="20" y1="4" x2="4" y2="20"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="fullscreen-etymology-sentence" id="etymology-modal-sentence"></div>
+          <div class="fullscreen-etymology-body" id="etymology-modal-body"></div>
+        </div>
+      </div>
+
+      <!-- セッション完了モーダル（カウンターと連続する静かなミニマル設計） -->
+      <div id="modal-complete" class="center-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="complete-modal-title">
+        <div class="center-modal-backdrop"></div>
+        <div class="dialog-card complete-card">
+          <div id="complete-modal-course" class="complete-course-label"></div>
+          <h2 id="complete-modal-title" class="complete-fraction">15/15</h2>
+          <p id="complete-modal-desc" class="complete-sub-text">学習を終えました</p>
+          <div class="dialog-actions dialog-actions-row">
+            <button id="btn-complete-retry" class="pill-btn pill-btn-white half-btn" type="button">もう一度</button>
+            <button id="btn-complete-back" class="pill-btn pill-btn-lime half-btn" type="button">戻る</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ④ IMPORT 画面 ==================== -->
+    <section id="view-import" class="view" aria-label="単語帳追加">
+      <div class="page-top-slot top-nav">
+        <button id="btn-import-back" class="back-btn" type="button">
+          <svg viewBox="0 0 20 18" width="16" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="14 2 4 9 14 16"></polyline>
+          </svg>
+          <span>BACK</span>
+        </button>
+        <button id="btn-json-help" class="help-pill-btn" type="button">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>JSON形式</span>
+        </button>
+      </div>
+
+      <header class="hero-header hero-header-import">
+        <h1 class="hero-title" aria-label="IMPORT">
+          <span class="hero-initial">I</span><span class="hero-rest hero-rest-import">MPORT</span>
+        </h1>
+      </header>
+
+      <main class="import-main">
+        <input
+          id="input-deck-name"
+          class="figma-rect-input"
+          type="text"
+          placeholder="単語帳の名前"
+          autocomplete="off"
+          maxlength="60"
+        >
+
+        <div class="import-box glass-card">
+          <div class="import-tabs" role="tablist">
+            <button id="tab-file" class="import-tab import-tab-active" type="button" role="tab" aria-selected="true">
+              ファイル選択
+            </button>
+            <button id="tab-text" class="import-tab" type="button" role="tab" aria-selected="false">
+              テキスト貼付
+            </button>
+          </div>
+
+          <!-- タブ1：ファイル選択（分かりやすいアップロードUI） -->
+          <div id="panel-file" class="import-panel" role="tabpanel">
+            <input id="input-json-file" type="file" accept=".json,application/json" class="sr-only">
+            <button id="btn-dropzone" class="file-dropzone" type="button">
+              <div class="file-icon-badge" aria-hidden="true">
+                <svg class="file-plus-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <span id="file-status-title" class="file-status-title">JSONファイルを選択</span>
+              <span id="file-status-sub" class="file-status-sub">.json ファイルをタップまたはドロップ</span>
+              <span id="file-action-chip" class="file-action-chip">ファイルを選ぶ</span>
+            </button>
+          </div>
+
+          <!-- タブ2：テキスト貼付 -->
+          <div id="panel-text" class="import-panel hidden" role="tabpanel">
+            <textarea
+              id="input-json-text"
+              class="json-textarea"
+              placeholder='ここにJSON配列を貼り付けてください&#10;[&#10;  {&#10;    "id": 1,&#10;    "question": "We need to _____ a new policy.",&#10;    "answer": "implement",&#10;    "sentence": "We need to implement a new policy.",&#10;    "meaning": "実施する、実行する",&#10;    "etymology": "【分解】im-(中に) + ple(満たす)..."&#10;  }&#10;]'
+              spellcheck="false"
+            ></textarea>
+            <div class="textarea-footer">
+              <span id="text-parse-status" class="parse-status">JSON配列をペースト</span>
+              <button id="btn-clear-text" class="text-mini-btn" type="button">クリア</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="import-error" class="import-error hidden" role="alert"></p>
+      </main>
+
+      <footer class="import-footer">
+        <button id="btn-import-submit" class="pill-btn pill-btn-lime full-btn" type="button">追加</button>
+      </footer>
+    </section>
+
+    <!-- ==================== 共通モーダル：JSONヘルプ ==================== -->
+    <div id="modal-json-help" class="center-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="json-help-title">
+      <div class="center-modal-backdrop" id="json-help-backdrop"></div>
+      <div class="dialog-card help-dialog-card">
+        <div class="dialog-header-row">
+          <h2 id="json-help-title" class="dialog-title">インポート用 JSON 形式</h2>
+          <button id="btn-close-json-help" class="close-btn" type="button" aria-label="閉じる">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt">
+              <line x1="5" y1="5" x2="19" y2="19"></line>
+              <line x1="19" y1="5" x2="5" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+        <p class="help-desc">以下のJSON配列形式で単語帳を作成できます。問題文で緑の下線を引きたい箇所は <code>==文字==</code> で囲むか、<code>"highlights": ["語句"]</code> で指定できます。</p>
+        <pre id="sample-json-code" class="code-preview"></pre>
+        <div class="dialog-actions">
+          <button id="btn-copy-sample-json" class="pill-btn pill-btn-lime full-btn" type="button">サンプルJSONをコピー</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 共通モーダル：デッキ名変更 ==================== -->
+    <div id="modal-rename" class="center-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+      <div class="center-modal-backdrop" id="rename-backdrop"></div>
+      <div class="dialog-card">
+        <h2 id="rename-modal-title" class="dialog-title">単語帳の名前を変更</h2>
+        <input
+          id="input-rename-deck"
+          class="figma-rect-input rename-input"
+          type="text"
+          placeholder="単語帳の名前"
+          autocomplete="off"
+          maxlength="60"
+        >
+        <div class="dialog-actions dialog-actions-row">
+          <button id="btn-rename-cancel" class="pill-btn pill-btn-white half-btn" type="button">キャンセル</button>
+          <button id="btn-rename-confirm" class="pill-btn pill-btn-lime half-btn" type="button">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 共通モーダル：デッキJSON編集＆検索置換 ==================== -->
+    <div id="modal-edit-json" class="center-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-json-modal-title">
+      <div class="center-modal-backdrop" id="edit-json-backdrop"></div>
+      <div class="fullscreen-etymology-card json-editor-card">
+        <div class="dialog-header-row">
+          <div class="json-editor-title-wrap">
+            <h2 id="edit-json-modal-title" class="dialog-title">JSONを編集</h2>
+            <span id="edit-json-deck-name" class="json-editor-sub"></span>
+          </div>
+          <button id="btn-close-edit-json" class="close-btn" type="button" aria-label="閉じる">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt">
+              <line x1="5" y1="5" x2="19" y2="19"></line>
+              <line x1="19" y1="5" x2="5" y2="19"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 検索・置換バー -->
+        <div class="find-replace-bar">
+          <div class="find-replace-row">
+            <input id="input-json-find" class="mini-editor-input" type="text" placeholder="検索..." autocomplete="off">
+            <span id="json-find-count" class="find-count-badge">0件</span>
+            <button id="btn-find-prev" class="mini-editor-btn" type="button" aria-label="前の一致">↑</button>
+            <button id="btn-find-next" class="mini-editor-btn" type="button" aria-label="次の一致">↓</button>
+          </div>
+          <div class="find-replace-row">
+            <input id="input-json-replace" class="mini-editor-input" type="text" placeholder="置換後..." autocomplete="off">
+            <button id="btn-replace-one" class="mini-editor-btn" type="button">置換</button>
+            <button id="btn-replace-all" class="mini-editor-btn mini-editor-btn-accent" type="button">全置換</button>
+          </div>
+        </div>
+
+        <textarea id="input-edit-json-text" class="json-textarea json-editor-textarea" spellcheck="false"></textarea>
+
+        <div class="textarea-footer">
+          <span id="edit-json-status" class="parse-status"></span>
+          <button id="btn-format-edit-json" class="text-mini-btn" type="button">整形</button>
+        </div>
+
+        <p id="edit-json-error" class="import-error hidden" role="alert"></p>
+
+        <div class="dialog-actions dialog-actions-row">
+          <button id="btn-edit-json-cancel" class="pill-btn pill-btn-white half-btn" type="button">キャンセル</button>
+          <button id="btn-edit-json-save" class="pill-btn pill-btn-lime half-btn" type="button">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 共通モーダル：デッキ削除確認 ==================== -->
+    <div id="modal-delete" class="center-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="center-modal-backdrop" id="delete-backdrop"></div>
+      <div class="dialog-card">
+        <h2 id="delete-modal-title" class="dialog-title">単語帳を削除</h2>
+        <p id="delete-modal-desc" class="dialog-desc"></p>
+        <div class="dialog-actions dialog-actions-row">
+          <button id="btn-delete-cancel" class="pill-btn pill-btn-white half-btn" type="button">キャンセル</button>
+          <button id="btn-delete-confirm" class="pill-btn pill-btn-danger half-btn" type="button">削除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./sample-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

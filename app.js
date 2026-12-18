@@ -1915,6 +1915,7 @@
     inputJsonFile.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       handleFileSelected(file);
+      e.target.value = '';
     });
 
     // ドラッグ＆ドロップ対応

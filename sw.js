@@ -1,4 +1,4 @@
-const CACHE_NAME = 'forge-v14';
+const CACHE_NAME = 'forge-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -39,27 +39,24 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      if (cached) {
-        return cached;
-      }
-      return fetch(event.request)
-        .then((response) => {
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            return response;
-          }
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, copy);
           });
-          return response;
-        })
-        .catch(() => {
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
           if (event.request.mode === 'navigate') {
             return caches.match('./index.html');
           }
           return new Response('', { status: 503, statusText: 'Offline' });
-        });
-    })
+        })
+      )
   );
 });

@@ -241,15 +241,13 @@ textarea {
 }
 
 .hero-rest {
-  position: relative;
-  top: -4px;
   font-size: 30px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: inherit;
   line-height: 1;
   margin-left: 2px;
-  vertical-align: baseline;
+  vertical-align: 4px;
 }
 
 .hero-rest-decks {

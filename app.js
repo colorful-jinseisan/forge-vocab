@@ -240,11 +240,15 @@
         // ignore
       }
     } else if (window.SAMPLE_DECK) {
-      // 既存の初期サンプルデッキに発音記号(phonetic)が未設定の場合は自動補完
+      // 既存の初期サンプルデッキの名前・発音記号(phonetic)を自動補完
       const existingSample = store.decks.find((d) => d.id === window.SAMPLE_DECK.id);
       if (existingSample && Array.isArray(existingSample.words)) {
         const phoneticMap = new Map(window.SAMPLE_DECK.words.map((w) => [String(w.id), w.phonetic || '']));
         let updated = false;
+        if (existingSample.name === '金フレ サンプル') {
+          existingSample.name = window.SAMPLE_DECK.name;
+          updated = true;
+        }
         existingSample.words.forEach((w) => {
           if (!w.phonetic && phoneticMap.has(String(w.id))) {
             w.phonetic = phoneticMap.get(String(w.id));

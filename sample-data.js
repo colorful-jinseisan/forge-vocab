@@ -1,7 +1,7 @@
 /* 初期サンプルデータ：金フレ サンプル（TOEIC重要語彙15語・発音記号＆語源解説付き） */
 window.SAMPLE_DECK = {
   id: 'deck_sample_kinfure',
-  name: '金フレ サンプル',
+  name: 'サンプル',
   createdAt: 1700000000000,
   words: [
     {
